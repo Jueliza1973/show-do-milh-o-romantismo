@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Show do Milhão – Romantismo</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: radial-gradient(ellipse at center, #0d0d3a 0%, #050518 100%);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+/* ── INTRO ── */
+#tela-intro {
+  text-align: center;
+  padding: 4rem 1rem;
+  max-width: 700px;
+  width: 100%;
+}
+#tela-intro h2 {
+  font-size: 34px;
+  color: #ffd700;
+  text-shadow: 0 0 24px #ffd700aa;
+  margin-bottom: 12px;
+  letter-spacing: 2px;
+}
+#tela-intro .instrucoes {
+  background: #12124a;
+  border: 1px solid #3355aa;
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+  text-align: left;
+}
+#tela-intro .instrucoes p {
+  font-size: 15px;
+  color: #ccddf0;
+  margin-bottom: 10px;
+  line-height: 1.6;
+}
+#tela-intro .instrucoes p:last-child { margin-bottom: 0; }
+#tela-intro .instrucoes span {
+  display: inline-block;
+  background: #1a3388;
+  border-radius: 50%;
+  width: 24px; height: 24px;
+  text-align: center;
+  line-height: 24px;
+  font-weight: bold;
+  font-size: 13px;
+  margin-right: 8px;
+  color: #ffd700;
+  flex-shrink: 0;
+}
+#btn-comecar {
+  margin-top: 10px;
+  padding: 16px 52px;
+  font-size: 20px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #ffd700, #ffb300);
+  border: none;
+  border-radius: 12px;
+  color: #0a0a2e;
+  cursor: pointer;
+  box-shadow: 0 0 28px #ffd70088;
+  transition: transform 0.15s, box-shadow 0.15s;
+  letter-spacing: 1px;
+}
+#btn-comecar:hover { transform: scale(1.05); box-shadow: 0 0 40px #ffd700aa; }
+
+/* ── PRINCIPAL ── */
+#tela-principal {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 700px;
+}
+
+h1 {
+  font-size: 30px;
+  color: #ffd700;
+  text-align: center;
+  margin-bottom: 2px;
+  text-shadow: 0 0 18px #ffd700aa;
+  letter-spacing: 2px;
+}
+.subtitulo { color: #99aacc; font-size: 14px; text-align: center; margin-bottom: 8px; }
+
+#premio-atual {
+  font-size: 38px;
+  font-weight: bold;
+  color: #ffd700;
+  text-align: center;
+  margin-bottom: 2px;
+  text-shadow: 0 0 24px #ffd700bb;
+  transition: transform 0.3s;
+}
+#premio-atual.subiu { animation: premioPop 0.5s ease; }
+@keyframes premioPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.18); color: #fff; }
+  100% { transform: scale(1); }
+}
+
+.progresso { font-size: 13px; color: #8899bb; text-align: center; margin-bottom: 10px; }
+
+/* ── STATUS ── */
+#status-modo {
+  font-size: 14px;
+  color: #ffd700cc;
+  text-align: center;
+  width: 100%;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+  min-height: 22px;
+  font-weight: bold;
+}
+
+/* ── TIMER ── */
+.timer-wrap {
+  width: 100%;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#timer-label { font-size: 13px; color: #8899bb; white-space: nowrap; min-width: 62px; }
+.timer-bar-bg {
+  flex: 1;
+  height: 12px;
+  background: #1a1a5a;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #2233aa;
+}
+#timer-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #44cc44, #ffd700);
+  transition: width 0.85s linear, background 0.5s;
+}
+#timer-num {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffd700;
+  min-width: 38px;
+  text-align: right;
+  text-shadow: 0 0 10px #ffd70066;
+  transition: color 0.3s;
+}
+#timer-num.urgente { color: #ff4444; text-shadow: 0 0 14px #ff444488; }
+
+/* ── BTN INICIAR ── */
+#btn-iniciar {
+  width: 100%;
+  padding: 15px;
+  font-size: 17px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #1155cc, #2266ee);
+  border: 2px solid #4488ff;
+  border-radius: 12px;
+  color: #fff;
+  cursor: pointer;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+  box-shadow: 0 0 20px #2255aa55;
+  transition: background 0.2s, transform 0.1s, opacity 0.3s;
+}
+#btn-iniciar:hover:not(:disabled) { background: linear-gradient(135deg,#2266ee,#3377ff); transform: scale(1.02); }
+#btn-iniciar:disabled { opacity: 0.3; cursor: default; transform: none; }
+
+/* ── BARRA SALVO ── */
+#barra-salvo {
+  font-size: 12px;
+  color: #ffd700aa;
+  text-align: center;
+  width: 100%;
+  margin-bottom: 6px;
+  min-height: 18px;
+}
+
+/* ── CARD PERGUNTA ── */
+#card-pergunta {
+  background: linear-gradient(135deg, #12124a, #0e0e38);
+  border: 2px solid #3355aa;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 14px;
+  width: 100%;
+  box-shadow: 0 0 30px #0033aa33;
+  transition: border-color 0.5s, box-shadow 0.5s;
+}
+#card-pergunta.rodando  { border-color: #ffd700; box-shadow: 0 0 20px #ffd70033; }
+#card-pergunta.acertou  { border-color: #44ff44; box-shadow: 0 0 30px #44ff4466; }
+#card-pergunta.errou    { border-color: #ff4444; box-shadow: 0 0 30px #ff444466; }
+#card-pergunta.suspense { border-color: #aa44ff; box-shadow: 0 0 30px #aa44ff44; animation: pulsarCard 0.6s ease-in-out infinite; }
+@keyframes pulsarCard {
+  0%,100% { box-shadow: 0 0 20px #aa44ff44; }
+  50%     { box-shadow: 0 0 40px #aa44ffaa; }
+}
+
+#numero-pergunta { font-size: 12px; color: #8899bb; margin-bottom: 8px; letter-spacing: 1px; }
+#texto-pergunta  { font-size: 17px; line-height: 1.65; color: #ddeeff; }
+
+/* ── OPÇÕES ── */
+.opcoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+.opcao {
+  background: linear-gradient(135deg, #1a1a5a, #141444);
+  border: 2px solid #3355aa;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 15px;
+  color: #ccddf0;
+  text-align: left;
+  line-height: 1.4;
+  cursor: default;
+  transition: background 0.35s, border-color 0.35s, box-shadow 0.35s, transform 0.25s;
+  user-select: none;
+}
+/* Clicável apenas quando timer está rodando */
+.opcao.clicavel {
+  cursor: pointer;
+}
+.opcao.clicavel:hover {
+  background: linear-gradient(135deg, #22226a, #1a1a55);
+  border-color: #5566cc;
+  transform: scale(1.02);
+}
+/* Selecionada pelo aluno */
+.opcao.selecionada {
+  background: linear-gradient(135deg, #2a2a00, #3a3a00);
+  border-color: #ffd700;
+  color: #ffd700;
+  box-shadow: 0 0 20px #ffd70066;
+  transform: scale(1.03);
+}
+/* Suspense piscando */
+.opcao.suspense {
+  animation: pulsarOpcao 0.5s ease-in-out infinite;
+}
+@keyframes pulsarOpcao {
+  0%,100% { border-color: #ffd700; box-shadow: 0 0 12px #ffd70066; }
+  50%     { border-color: #ffffff; box-shadow: 0 0 28px #ffffff88; }
+}
+/* Resultado */
+.opcao.correta {
+  background: linear-gradient(135deg, #1a5a1a, #0f3d0f) !important;
+  border-color: #44ff44 !important;
+  color: #bbffbb !important;
+  box-shadow: 0 0 30px #44ff4477 !important;
+  transform: scale(1.04) !important;
+  animation: none !important;
+}
+.opcao.errada {
+  background: linear-gradient(135deg, #5a1a1a, #3d0f0f) !important;
+  border-color: #ff4444 !important;
+  color: #ffbbbb !important;
+  box-shadow: 0 0 24px #ff444455 !important;
+  animation: none !important;
+}
+.opcao.correta-revelada {
+  background: linear-gradient(135deg, #1a5a1a, #0f3d0f) !important;
+  border-color: #44ff44 !important;
+  color: #bbffbb !important;
+  box-shadow: 0 0 24px #44ff4444 !important;
+  animation: none !important;
+}
+.letra { font-weight: bold; color: #ffd700; margin-right: 8px; }
+.opcao.correta .letra, .opcao.correta-revelada .letra { color: #88ff88 !important; }
+.opcao.errada  .letra { color: #ff8888 !important; }
+.opcao.selecionada .letra { color: #ffd700; }
+
+/* ── FEEDBACK ── */
+#feedback {
+  background: #0a0a38;
+  border: 1px solid #2244aa;
+  border-radius: 10px;
+  padding: 13px 18px;
+  font-size: 15px;
+  color: #99bbee;
+  width: 100%;
+  margin-bottom: 10px;
+  line-height: 1.5;
+  min-height: 50px;
+  transition: color 0.4s, border-color 0.4s, background 0.4s;
+}
+#feedback.aguardando  { color: #aabbcc; border-color: #334466; }
+#feedback.rodando     { color: #ffd700bb; border-color: #ffd70066; }
+#feedback.suspense    { color: #cc88ff; border-color: #aa44ff88; font-weight: bold; }
+#feedback.acertou     { color: #88ffaa; border-color: #44cc44; background: #001a00; font-weight: bold; }
+#feedback.errou       { color: #ffaaaa; border-color: #cc4444; background: #1a0000; font-weight: bold; }
+
+/* ── BTN PRÓXIMA ── */
+#btn-proxima {
+  display: none;
+  width: 100%;
+  padding: 14px;
+  font-size: 17px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #ffd700, #ffb300);
+  border: none;
+  border-radius: 12px;
+  color: #0a0a2e;
+  cursor: pointer;
+  margin-bottom: 10px;
+  box-shadow: 0 0 24px #ffd70066;
+  letter-spacing: 1px;
+  transition: transform 0.15s;
+}
+#btn-proxima:hover { transform: scale(1.03); }
+
+/* ── ESCADA ── */
+.escada {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  width: 100%;
+  margin-top: 12px;
+}
+.degrau {
+  text-align: center;
+  padding: 5px 2px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #556688;
+  background: #0e0e38;
+  border: 1px solid #1a2a66;
+  transition: all 0.4s;
+}
+.degrau.atual  { background: #223388; border-color: #5577ff; color: #fff; font-weight: bold; box-shadow: 0 0 8px #5577ff88; }
+.degrau.passou { background: #0f3a0f; border-color: #33aa33; color: #66ff66; }
+.degrau.errou  { background: #3a0f0f; border-color: #aa3333; color: #ff6666; }
+.degrau.salvo  { background: #3a2a00; border-color: #ccaa00; color: #ffd700; font-weight: bold; }
+
+/* ── FIM ── */
+#tela-fim {
+  display: none;
+  text-align: center;
+  padding: 3rem 1rem;
+  max-width: 700px;
+  width: 100%;
+  animation: fadeIn 1.2s ease;
+}
+#tela-fim h2 { font-size: 36px; color: #ffd700; margin-bottom: 12px; text-shadow: 0 0 30px #ffd700cc; }
+#tela-fim p  { font-size: 18px; color: #99aacc; margin-bottom: 10px; }
+#fim-premio  {
+  font-size: 52px;
+  font-weight: bold;
+  color: #ffd700;
+  margin: 20px 0;
+  text-shadow: 0 0 40px #ffd700dd, 0 0 80px #ffd70066;
+  animation: pulsar 1.5s ease-in-out infinite;
+}
+#fim-placar { font-size: 16px; color: #aabbcc; margin-top: 8px; }
+
+/* ── CONFETE ── */
+#confete {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 999;
+}
+.confete-item {
+  position: absolute;
+  top: -20px;
+  border-radius: 2px;
+  opacity: 0.9;
+  animation: cair linear forwards;
+}
+
+@keyframes pulsar  { 0%,100% { transform:scale(1); } 50% { transform:scale(1.07); } }
+@keyframes fadeIn  { from { opacity:0; transform:scale(0.88); } to { opacity:1; transform:scale(1); } }
+@keyframes cair    { to { top:110vh; transform:rotate(720deg) translateX(50px); opacity:0; } }
+
+@media (max-width:520px) {
+  .opcoes { grid-template-columns:1fr; }
+  .escada { grid-template-columns:repeat(5,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div id="confete"></div>
+
+<!-- ── INTRO ── -->
+<div id="tela-intro">
+  <h2>🎬 Show do Milhão</h2>
+  <p style="color:#99aacc;font-size:15px;margin-bottom:4px;">Romantismo na Literatura Brasileira</p>
+  <div class="instrucoes">
+    <p><span>1</span> A pergunta aparece na tela — leia com calma, sem pressa.</p>
+    <p><span>2</span> Clique em <strong style="color:#4488ff">⏱ Iniciar Contagem</strong> para começar os <strong style="color:#ffd700">30 segundos</strong>.</p>
+    <p><span>3</span> Clique na <strong style="color:#ffd700">alternativa</strong> que o grupo escolheu.</p>
+    <p><span>4</span> Aguarde <strong style="color:#cc88ff">5 segundos de suspense</strong>... e veja se acertou! 🎯</p>
+    <p><span>5</span> <strong style="color:#44ff44">Verde = certo</strong> &nbsp;|&nbsp; <strong style="color:#ff4444">Vermelho = errado</strong></p>
+  </div>
+  <button id="btn-comecar" onclick="comecar()">▶ Começar o jogo</button>
+</div>
+
+<!-- ── JOGO ── */-->
+<div id="tela-principal">
+  <h1>Show do Milhão</h1>
+  <div class="subtitulo">Romantismo na Literatura Brasileira</div>
+  <div id="premio-atual">R$ 0</div>
+  <div class="progresso">Pergunta <span id="num-atual">1</span> de 30</div>
+  <div id="status-modo">📖 Leia a pergunta com calma</div>
+
+  <div class="timer-wrap">
+    <span id="timer-label">Tempo:</span>
+    <div class="timer-bar-bg"><div id="timer-bar"></div></div>
+    <span id="timer-num">30</span>
+  </div>
+
+  <button id="btn-iniciar" onclick="iniciarContagem()">⏱ Iniciar Contagem — 30 segundos</button>
+
+  <div id="barra-salvo"></div>
+
+  <div id="card-pergunta">
+    <div id="numero-pergunta">Pergunta 1</div>
+    <div id="texto-pergunta"></div>
+  </div>
+
+  <div class="opcoes">
+    <div class="opcao" id="op-A" onclick="selecionarOpcao('A')"><span class="letra">A</span><span id="txt-A"></span></div>
+    <div class="opcao" id="op-B" onclick="selecionarOpcao('B')"><span class="letra">B</span><span id="txt-B"></span></div>
+    <div class="opcao" id="op-C" onclick="selecionarOpcao('C')"><span class="letra">C</span><span id="txt-C"></span></div>
+    <div class="opcao" id="op-D" onclick="selecionarOpcao('D')"><span class="letra">D</span><span id="txt-D"></span></div>
+  </div>
+
+  <div id="feedback" class="feedback aguardando">📖 Leia a pergunta e clique no botão azul quando estiver pronto.</div>
+  <button id="btn-proxima" onclick="avancar()">➡ Próxima pergunta</button>
+  <div class="escada" id="escada"></div>
+</div>
+
+<!-- ── FIM ── -->
+<div id="tela-fim">
+  <h2 id="fim-titulo">🏆 Fim do Jogo!</h2>
+  <p id="fim-msg">Parabéns pela participação!</p>
+  <div id="fim-premio">R$ 0</div>
+  <div id="fim-placar"></div>
+  <p style="font-size:14px;color:#445566;margin-top:28px;">Bons estudos! 📚</p>
+</div>
+
+<script>
+/* ── DADOS ── */
+var PREMIOS = [
+  1000,2000,3000,5000,7500,10000,15000,20000,30000,40000,
+  50000,75000,100000,150000,200000,250000,300000,400000,500000,600000,
+  700000,750000,800000,850000,900000,920000,940000,960000,980000,1000000
+];
+var SALVOS = [5,10,20];
+var TEMPO_RESPOSTA = 30;
+var TEMPO_SUSPENSE = 5;
+
+var PERGUNTAS = [
+  {p:"O Romantismo chegou ao Brasil principalmente por influência de qual acontecimento histórico?",
+   ops:{A:"Independência do Brasil (1822)",B:"Abolição da Escravatura (1888)",C:"Proclamação da República (1889)",D:"Chegada da família real (1808)"},c:"A"},
+  {p:"Qual é considerado o marco inicial do Romantismo brasileiro na prosa?",
+   ops:{A:"Iracema, de José de Alencar",B:"A Moreninha, de Joaquim Manuel de Macedo",C:"O Guarani, de José de Alencar",D:"Senhora, de José de Alencar"},c:"B"},
+  {p:"Qual poeta é considerado o fundador do Romantismo brasileiro e publicou 'Suspiros Poéticos e Saudades'?",
+   ops:{A:"Álvares de Azevedo",B:"Gonçalves Dias",C:"Gonçalves de Magalhães",D:"Casimiro de Abreu"},c:"C"},
+  {p:"O poema 'Canção do Exílio', de Gonçalves Dias, expressa principalmente qual sentimento?",
+   ops:{A:"Amor platônico pela pátria amada",B:"Saudade do Brasil e exaltação da natureza nativa",C:"Angústia existencial e tédio da vida",D:"Crítica à sociedade colonial brasileira"},c:"B"},
+  {p:"Álvares de Azevedo é o principal representante de qual geração do Romantismo brasileiro?",
+   ops:{A:"Primeira geração (indianista/nacionalista)",B:"Segunda geração (ultrarromântica/byroniana)",C:"Terceira geração (condoreirismo)",D:"Geração do realismo romântico"},c:"B"},
+  {p:"O 'mal do século' presente na segunda geração romântica refere-se a quê?",
+   ops:{A:"Doenças físicas causadas pela industrialização",B:"Estado de tédio, pessimismo e desejo de morte",C:"Crítica aos males da escravidão no século XIX",D:"Nostalgia excessiva pela infância perdida"},c:"B"},
+  {p:"Qual romance de José de Alencar narra o amor entre o índio Peri e a portuguesa Ceci?",
+   ops:{A:"Iracema",B:"Ubirajara",C:"O Guarani",D:"O Sertanejo"},c:"C"},
+  {p:"Castro Alves é o maior representante de qual fase do Romantismo brasileiro?",
+   ops:{A:"Indianismo",B:"Ultrarromantismo",C:"Condoreirismo",D:"Saudosismo"},c:"C"},
+  {p:"Qual é o poema mais célebre de Castro Alves, que denuncia o tráfico negreiro?",
+   ops:{A:"Vozes d'África",B:"O Navio Negreiro",C:"A Cachoeira de Paulo Afonso",D:"Espumas Flutuantes"},c:"B"},
+  {p:"Em 'Iracema', o nome da protagonista é anagrama de qual palavra?",
+   ops:{A:"América",B:"Marica",C:"Carimã",D:"Aricema"},c:"A"},
+  {p:"Qual escritor romântico foi responsável pela obra 'Memórias de um Sargento de Milícias'?",
+   ops:{A:"Joaquim Manuel de Macedo",B:"Manuel Antônio de Almeida",C:"José de Alencar",D:"Franklin Távora"},c:"B"},
+  {p:"O indianismo romântico buscou criar um herói nacional baseado em qual figura?",
+   ops:{A:"No sertanejo nordestino",B:"No escravo africano liberto",C:"No índio brasileiro idealizado",D:"No imigrante europeu trabalhador"},c:"C"},
+  {p:"Qual obra de José de Alencar retrata a mulher como protagonista em um ambiente urbano carioca e tem uma protagonista cortesã?",
+   ops:{A:"Lucíola",B:"O Tronco do Ipê",C:"A Pata da Gazela",D:"Til"},c:"A"},
+  {p:"Casimiro de Abreu é conhecido principalmente por qual tipo de sentimento em sua poesia?",
+   ops:{A:"Ódio à sociedade burguesa",B:"Saudade da infância e da natureza",C:"Exaltação ao heroísmo guerreiro",D:"Ironia e crítica social"},c:"B"},
+  {p:"A obra 'Macário', de Álvares de Azevedo, é um exemplo de qual gênero?",
+   ops:{A:"Romance indianista",B:"Poesia lírica amorosa",C:"Drama em prosa de influência byroniana",D:"Conto realista naturalista"},c:"C"},
+  {p:"Qual característica NÃO é típica do Romantismo literário?",
+   ops:{A:"Valorização do sentimento sobre a razão",B:"Idealização da natureza e do amor",C:"Objetividade científica e impessoalidade",D:"Exaltação do nacionalismo e do passado"},c:"C"},
+  {p:"O Romantismo europeu teve início principalmente em quais países?",
+   ops:{A:"França e Itália",B:"Alemanha e Inglaterra",C:"Portugal e Espanha",D:"Rússia e Polônia"},c:"B"},
+  {p:"Qual poeta romântico escreveu 'Lira dos Vinte Anos', obra marcada pelo humor e pela ironia?",
+   ops:{A:"Gonçalves Dias",B:"Castro Alves",C:"Álvares de Azevedo",D:"Fagundes Varela"},c:"C"},
+  {p:"No Romantismo, a figura da mulher era geralmente representada de qual forma?",
+   ops:{A:"Realista e crítica",B:"Animalesca e instintiva",C:"Angelical, pura e inatingível",D:"Revolucionária e independente"},c:"C"},
+  {p:"Qual romance de Alencar retrata a vida do sertão do Nordeste e é considerado regionalista?",
+   ops:{A:"O Gaúcho",B:"O Sertanejo",C:"Til",D:"A Viuvinha"},c:"B"},
+  {p:"Quem escreveu o célebre poema 'Meus Oito Anos', saudoso da infância?",
+   ops:{A:"Álvares de Azevedo",B:"Gonçalves Dias",C:"Casimiro de Abreu",D:"Castro Alves"},c:"C"},
+  {p:"O Romantismo brasileiro iniciou-se oficialmente com a publicação de qual revista?",
+   ops:{A:"Revista Brasileira",B:"Nitheroy – Revista Brasiliense",C:"Revista do Instituto Histórico",D:"A Época Literária"},c:"B"},
+  {p:"Qual é a obra de Gonçalves Dias que exalta o guerreiro indígena Tupi antes da chegada dos europeus?",
+   ops:{A:"I-Juca Pirama",B:"Os Timbiras",C:"Canção do Exílio",D:"Leonor de Mendonça"},c:"A"},
+  {p:"O conceito de 'bovarismo', associado ao Romantismo, descreve o quê?",
+   ops:{A:"A busca pelo progresso científico",B:"A insatisfação com a realidade e fuga pelo sonho",C:"A valorização dos costumes populares",D:"O amor impossível entre classes sociais"},c:"B"},
+  {p:"Qual romance de José de Alencar apresenta a protagonista Aurélia, que 'compra' o marido?",
+   ops:{A:"Lucíola",B:"Diva",C:"Senhora",D:"A Pata da Gazela"},c:"C"},
+  {p:"No Romantismo brasileiro, o índio idealizado representava qual conceito filosófico?",
+   ops:{A:"O bom selvagem de Rousseau",B:"O herói grego da Antiguidade Clássica",C:"O cavaleiro medieval europeu",D:"O proletário da Revolução Industrial"},c:"A"},
+  {p:"Fagundes Varela é um poeta que transita entre o Romantismo e qual outra escola literária?",
+   ops:{A:"Arcadismo",B:"Realismo/Parnasianismo",C:"Modernismo",D:"Simbolismo"},c:"B"},
+  {p:"Qual é o título da obra em prosa de Álvares de Azevedo, publicada postumamente, com contos sombrios e macabros?",
+   ops:{A:"Noite na Taverna",B:"Macário",C:"Lira dos Vinte Anos",D:"A Luneta Mágica"},c:"A"},
+  {p:"Bernardo Guimarães é autor de qual romance que aborda o tema da escravidão?",
+   ops:{A:"A Escrava Isaura",B:"O Seminarista",C:"Rosaura, a Enjeitada",D:"O Garimpeiro"},c:"A"},
+  {p:"Qual dos escritores é considerado o maior romancista do Romantismo brasileiro e criador de uma literatura genuinamente nacional?",
+   ops:{A:"Joaquim Manuel de Macedo",B:"Manuel Antônio de Almeida",C:"José de Alencar",D:"Bernardo Guimarães"},c:"C"}
+];
+
+/* ── ÁUDIO ── */
+var _ac = null;
+function ac() {
+  if (!_ac) _ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (_ac.state === 'suspended') _ac.resume();
+  return _ac;
+}
+function beep(freq, dur, vol, tipo) {
+  try {
+    var c=ac(), o=c.createOscillator(), g=c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = tipo||'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol||0.08, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime+dur);
+    o.start(c.currentTime); o.stop(c.currentTime+dur);
+  } catch(e){}
+}
+function tocarTick()    { beep(880,0.10,0.07); }
+function tocarUrgente() { beep(660,0.09,0.11,'square'); }
+function tocarSuspense(i) {
+  // notas de suspense crescentes
+  var notas = [220,247,262,277,294];
+  beep(notas[i]||294, 0.4, 0.10, 'square');
+}
+function tocarAcerto() {
+  var notas=[523,659,784,1047];
+  for(var i=0;i<notas.length;i++){
+    (function(f,idx){
+      setTimeout(function(){beep(f,0.45,0.20);},idx*130);
+    })(notas[i],i);
+  }
+}
+function tocarErro() {
+  beep(200,0.25,0.18,'sawtooth');
+  setTimeout(function(){ beep(150,0.40,0.18,'sawtooth'); },260);
+}
+function tocarFanfarra() {
+  var seq=[[523,0],[523,120],[523,240],[659,360],[784,540],[659,700],[784,900],[1047,1100]];
+  for(var i=0;i<seq.length;i++){
+    (function(f,t){ setTimeout(function(){ beep(f,0.28,0.12,'square'); },t); })(seq[i][0],seq[i][1]);
+  }
+}
+function tocarAplausos() {
+  try {
+    var c=ac();
+    for(var i=0;i<8;i++){
+      (function(d){ setTimeout(function(){
+        for(var j=0;j<4;j++){(function(jj){
+          var frames=Math.floor(c.sampleRate*0.07),buf=c.createBuffer(1,frames,c.sampleRate),data=buf.getChannelData(0);
+          for(var k=0;k<frames;k++) data[k]=(Math.random()*2-1)*Math.pow(1-k/frames,0.5);
+          var src=c.createBufferSource(),g=c.createGain();
+          src.buffer=buf; src.connect(g); g.connect(c.destination);
+          g.gain.value=0.15; src.start(c.currentTime+jj*0.05);
+        })(j);}
+      },d); })(i*280);
+    }
+  }catch(e){}
+}
+
+/* ── ESTADO ── */
+var atual         = 0;
+var salvoEm       = 0;
+var acertos       = 0;
+var timerId       = null;
+var timerSeg      = 0;
+var timerTotal    = 0;
+var fase          = 'leitura'; // 'leitura' | 'contando' | 'selecionada' | 'suspense' | 'resultado'
+var opcaoEscolhida = null;
+
+/* ── HELPERS ── */
+function fmt(v){ return v>=1000000?"R$ 1.000.000":"R$ "+v.toLocaleString("pt-BR"); }
+function el(id){ return document.getElementById(id); }
+function setClass(id, cls){ el(id).className = cls; }
+
+/* ── TIMER ── */
+function pararTimer(){ if(timerId!==null){ clearInterval(timerId); timerId=null; } }
+
+function iniciarTimer(segundos, aoFinal) {
+  pararTimer();
+  timerSeg = segundos; timerTotal = segundos;
+  renderTimer();
+  timerId = setInterval(function(){
+    timerSeg--;
+    renderTimer();
+    if(timerSeg>0 && timerSeg<=10) { timerSeg<=5 ? tocarUrgente() : tocarTick(); }
+    if(timerSeg<=0){ pararTimer(); aoFinal(); }
+  },1000);
+}
+
+function iniciarTimerSuspense(aoFinal) {
+  pararTimer();
+  timerSeg = TEMPO_SUSPENSE; timerTotal = TEMPO_SUSPENSE;
+  el("timer-label").textContent = "Suspense:";
+  renderTimer();
+  var contSuspense = 0;
+  timerId = setInterval(function(){
+    timerSeg--;
+    renderTimer();
+    tocarSuspense(contSuspense);
+    contSuspense++;
+    if(timerSeg<=0){ pararTimer(); aoFinal(); }
+  },1000);
+}
+
+function renderTimer(){
+  var r = timerSeg<0?0:timerSeg;
+  var pct = timerTotal>0?(r/timerTotal)*100:0;
+  el("timer-bar").style.width = pct+"%";
+  el("timer-num").textContent = r;
+  el("timer-num").className = (r<=10 && fase==='contando') ? "urgente" : "";
+  var bg;
+  if(pct>50)      bg="linear-gradient(90deg,#44cc44,#aadd00)";
+  else if(pct>25) bg="linear-gradient(90deg,#ddaa00,#ff8800)";
+  else            bg="linear-gradient(90deg,#ff5500,#ff0000)";
+  if(fase==='suspense') bg="linear-gradient(90deg,#aa44ff,#ff44aa)";
+  el("timer-bar").style.background = bg;
+}
+
+/* ── ESCADA ── */
+function renderEscada(marcaErro){
+  var c=el("escada"); c.innerHTML="";
+  for(var i=0;i<30;i++){
+    var d=document.createElement("div");
+    var isSalvo=SALVOS.indexOf(i+1)!==-1;
+    var cls="degrau";
+    if(isSalvo) cls+=" salvo";
+    if(i<atual){
+      if(i===atual-1 && marcaErro) cls=(isSalvo?"degrau salvo":"degrau")+" errou";
+      else cls=(isSalvo?"degrau salvo":"degrau")+" passou";
+    }
+    if(i===atual) cls="degrau atual";
+    d.className=cls; d.title=fmt(PREMIOS[i]); d.textContent="Q"+(i+1);
+    c.appendChild(d);
+  }
+}
+
+/* ── CARREGAR PERGUNTA ── */
+function carregarPergunta(){
+  fase='leitura'; opcaoEscolhida=null;
+  var q=PERGUNTAS[atual];
+  el("numero-pergunta").textContent="Pergunta "+(atual+1);
+  el("texto-pergunta").textContent=q.p;
+  el("num-atual").textContent=atual+1;
+  el("premio-atual").textContent=fmt(PREMIOS[atual]);
+
+  ["A","B","C","D"].forEach(function(l){
+    el("op-"+l).className="opcao";
+    el("txt-"+l).textContent=q.ops[l];
+  });
+
+  var ps=null;
+  for(var s=SALVOS.length-1;s>=0;s--){ if(SALVOS[s]<=atual){ps=SALVOS[s];break;} }
+  salvoEm=ps||0;
+  el("barra-salvo").textContent=salvoEm?"🏆 Prêmio garantido: "+fmt(PREMIOS[salvoEm-1]):"";
+
+  el("card-pergunta").className="";
+  setClass("feedback","feedback aguardando");
+  el("feedback").textContent="📖 Leia a pergunta e clique no botão azul quando estiver pronto.";
+  el("status-modo").textContent="📖 Leia a pergunta com calma — sem pressa!";
+  el("timer-label").textContent="Tempo:";
+  el("timer-bar").style.width="0%";
+  el("timer-num").textContent=TEMPO_RESPOSTA;
+  el("timer-num").className="";
+  el("btn-iniciar").disabled=false;
+  el("btn-iniciar").style.display="block";
+  el("btn-iniciar").textContent="⏱ Iniciar Contagem — 30 segundos";
+  el("btn-proxima").style.display="none";
+  renderEscada(false);
+}
+
+/* ── INICIAR CONTAGEM ── */
+function iniciarContagem(){
+  if(fase!=='leitura') return;
+  try{ ac(); }catch(e){}
+  fase='contando';
+  el("btn-iniciar").disabled=true;
+  el("card-pergunta").className="rodando";
+  setClass("feedback","feedback rodando");
+  el("feedback").textContent="⏱ Tempo correndo! Discutam e cliquem na alternativa escolhida.";
+  el("status-modo").textContent="⏱ 30 segundos — clique na alternativa do grupo!";
+
+  // Torna as opções clicáveis
+  ["A","B","C","D"].forEach(function(l){ el("op-"+l).classList.add("clicavel"); });
+
+  iniciarTimer(TEMPO_RESPOSTA, function(){ aoEsgotarTempo(); });
+}
+
+/* ── TEMPO ESGOTADO SEM RESPOSTA ── */
+function aoEsgotarTempo(){
+  if(fase!=='contando') return;
+  fase='resultado';
+  desabilitarOpcoes();
+  // Trata como errou (sem resposta)
+  revelarResultado(null);
+}
+
+/* ── SELECIONAR OPÇÃO ── */
+function selecionarOpcao(letra){
+  if(fase!=='contando') return;
+  if(opcaoEscolhida!==null){
+    // Troca de opção antes de confirmar
+    el("op-"+opcaoEscolhida).classList.remove("selecionada");
+  }
+  opcaoEscolhida=letra;
+  el("op-"+letra).classList.add("selecionada");
+  el("feedback").textContent="🤔 Você escolheu: "+letra+" — "+PERGUNTAS[atual].ops[letra]+". Aguardando...";
+
+  // Para o timer de 30s e inicia suspense imediatamente
+  fase='suspense';
+  pararTimer();
+  desabilitarOpcoes();
+  iniciarSuspense();
+}
+
+function desabilitarOpcoes(){
+  ["A","B","C","D"].forEach(function(l){
+    el("op-"+l).classList.remove("clicavel");
+  });
+}
+
+/* ── SUSPENSE ── */
+function iniciarSuspense(){
+  el("card-pergunta").className="suspense";
+  setClass("feedback","feedback suspense");
+  el("feedback").textContent="🎲 Será que acertou? Aguenta o suspense...";
+  el("status-modo").textContent="⏳ "+TEMPO_SUSPENSE+" segundos de suspense...";
+  el("timer-label").textContent="Suspense:";
+
+  // Pisca a opcao selecionada
+  if(opcaoEscolhida) el("op-"+opcaoEscolhida).classList.add("suspense");
+
+  iniciarTimerSuspense(function(){
+    // Para a animação de suspense
+    if(opcaoEscolhida) el("op-"+opcaoEscolhida).classList.remove("suspense");
+    revelarResultado(opcaoEscolhida);
+  });
+}
+
+/* ── REVELAR RESULTADO ── */
+function revelarResultado(escolha){
+  fase='resultado';
+  pararTimer();
+  var q=PERGUNTAS[atual];
+  var acertou = escolha!==null && escolha===q.c;
+
+  el("card-pergunta").className = acertou ? "acertou" : "errou";
+
+  if(escolha!==null){
+    if(acertou){
+      el("op-"+escolha).classList.add("correta");
+    } else {
+      el("op-"+escolha).classList.add("errada");
+      el("op-"+q.c).classList.add("correta-revelada"); // mostra a certa em verde mais suave
+    }
+  } else {
+    // Sem resposta — só mostra a certa
+    el("op-"+q.c).classList.add("correta-revelada");
+  }
+
+  if(acertou){
+    acertos++;
+    setClass("feedback","feedback acertou");
+    el("feedback").textContent="🎉 CORRETO! Resposta: "+q.c+" — "+q.ops[q.c];
+    el("status-modo").textContent="✅ Acertou! Boa!";
+    el("timer-label").textContent="Resultado:";
+    el("timer-bar").style.width="100%";
+    el("timer-bar").style.background="linear-gradient(90deg,#44cc44,#00ff88)";
+    el("timer-num").textContent="✓";
+    el("timer-num").className="";
+    tocarAcerto();
+    // anima o prêmio
+    el("premio-atual").textContent=fmt(PREMIOS[atual]);
+    el("premio-atual").classList.add("subiu");
+    setTimeout(function(){ el("premio-atual").classList.remove("subiu"); },600);
+  } else {
+    setClass("feedback","feedback errou");
+    if(escolha===null){
+      el("feedback").textContent="⏰ Tempo esgotado! A resposta era: "+q.c+" — "+q.ops[q.c];
+    } else {
+      el("feedback").textContent="❌ ERROU! A resposta correta era: "+q.c+" — "+q.ops[q.c];
+    }
+    el("status-modo").textContent="❌ Resposta errada.";
+    el("timer-label").textContent="Resultado:";
+    el("timer-bar").style.width="100%";
+    el("timer-bar").style.background="linear-gradient(90deg,#aa0000,#ff4444)";
+    el("timer-num").textContent="✗";
+    el("timer-num").className="";
+    tocarErro();
+  }
+
+  renderEscada(false);
+  el("btn-proxima").style.display="block";
+  el("btn-iniciar").style.display="none";
+}
+
+/* ── AVANÇAR ── */
+function avancar(){
+  pararTimer();
+  atual++;
+  if(atual>=PERGUNTAS.length){
+    mostrarFim();
+  } else {
+    carregarPergunta();
+  }
+}
+
+/* ── FIM ── */
+function mostrarFim(){
+  el("tela-principal").style.display="none";
+  el("tela-fim").style.display="block";
+  var erros=PERGUNTAS.length-acertos;
+  var premioFinal=acertos>0?fmt(PREMIOS[acertos-1]):"R$ 0";
+  if(acertos===30){
+    el("fim-titulo").textContent="🏆 PERFEITO! Você é um Milionário!";
+    el("fim-msg").textContent="Acertou todas as 30 questões!";
+    el("fim-premio").textContent="R$ 1.000.000";
+    tocarFanfarra();
+    setTimeout(tocarAplausos,900);
+    setTimeout(tocarAplausos,2400);
+    lancarConfete();
+  } else {
+    el("fim-titulo").textContent=acertos>20?"🥇 Excelente resultado!":acertos>10?"🥈 Bom resultado!":"📚 Continue estudando!";
+    el("fim-msg").textContent="Fim do jogo! Questões respondidas: 30";
+    el("fim-premio").textContent=acertos>0?fmt(PREMIOS[acertos-1]):"R$ 0";
+    if(acertos>15){ tocarFanfarra(); setTimeout(tocarAplausos,900); lancarConfete(); }
+    else { tocarErro(); }
+  }
+  el("fim-placar").textContent="✅ "+acertos+" acertos  |  ❌ "+erros+" erros";
+}
+
+/* ── CONFETE ── */
+function lancarConfete(){
+  var cores=["#ffd700","#ff4444","#44ff44","#4488ff","#ff44ff","#44ffff","#ffaa00","#fff","#ff8800"];
+  var cont=el("confete"); cont.innerHTML="";
+  for(var i=0;i<140;i++){
+    var d=document.createElement("div");
+    d.className="confete-item";
+    d.style.left=(Math.random()*100)+"vw";
+    d.style.background=cores[Math.floor(Math.random()*cores.length)];
+    d.style.width=(8+Math.random()*8)+"px";
+    d.style.height=(10+Math.random()*10)+"px";
+    d.style.animationDuration=(2.5+Math.random()*3)+"s";
+    d.style.animationDelay=(Math.random()*2.5)+"s";
+    cont.appendChild(d);
+  }
+  setTimeout(function(){ cont.innerHTML=""; },9000);
+}
+
+/* ── COMEÇAR ── */
+function comecar(){
+  try{ ac(); }catch(e){}
+  el("tela-intro").style.display="none";
+  el("tela-principal").style.display="flex";
+  carregarPergunta();
+}
+</script>
+</body>
+</html>
